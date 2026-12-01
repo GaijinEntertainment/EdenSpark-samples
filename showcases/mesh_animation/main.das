@@ -1,8 +1,6 @@
 require engine.core
 require engine.free_camera
 
-// require engine.runtime.memory_profiler
-
 // sources: https://catlikecoding.com/unity/tutorials/flow/waves/
 
 def GerstnerWave(wave : float4, p : float3, var tangent, binormal : float3&, time : float) : float3 {

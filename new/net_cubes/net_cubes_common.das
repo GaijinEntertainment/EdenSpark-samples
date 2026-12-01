@@ -47,7 +47,7 @@ let private MAX_STEP = 0.05
 let private MAX_SPEED = 8.0
 //hotrel_tag(!move-speed)
 //hotrel_tag(move-speed) let private MAX_SPEED = 12.0
-let private MAX_RADIUS = 14.0 // constraint: past it an asteroid leaves the frame of the main.das camera
+let private MAX_RADIUS = 14.0 // past it an asteroid leaves the frame of the main.das camera
 let private WALL_BOUNCE = 0.6
 
 //hotrel_tag(!drop-method)
@@ -72,8 +72,8 @@ struct HotrelMoveScratch {
 [replicated]
 class Asteroid : Component {
     color : float4 = float4(1)
-    spawnPos : float3
-    spawnVel : float3
+    @quantized64 = MAX_RADIUS spawnPos : float3
+    @quantized64 = 16.0 spawnVel : float3
     target : NodeId
 
     def override on_initialize {
@@ -85,7 +85,7 @@ class Asteroid : Component {
 }
 
 
-// constraint: a changed field re-sends the whole component, so a replicated pos would snap back on each target switch
+// a changed field re-sends the whole component, so a replicated pos would snap back on each target switch
 class AsteroidMotion : Component {
     pos : float3
     vel : float3

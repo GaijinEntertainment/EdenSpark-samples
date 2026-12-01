@@ -92,8 +92,11 @@ class CharacterInput : Component {
         })
 
         // ammo counter
-        ammoText = create_debug_text(float2(-20, 20), TOP_RIGHT_ANCHOR)
-        set_text_color(ammoText, float4(0, 0, 0, 1))
+        ammoText = create_debug_text(float2(-20, -20), BOTTOM_RIGHT_ANCHOR)
+        set_text_font_size(ammoText, 24)
+        ammoText?.UIText.effect = TextEffect.Outline
+        ammoText?.UIText.effectColor = float4(0, 0, 0, 1)
+        ammoText?.UIText.effectThickness = 3.
     }
 
     def override on_update() {

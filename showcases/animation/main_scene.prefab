@@ -184,6 +184,7 @@ focusedColor:p4=0.8, 0.9, 1, 1
 fadeDuration:r=0.1
 }
 UIDropDown{
+navigable:b=yes
 interactable:b=yes
 dropdownNode:i=1693983573
 itemsContainerNode:i=-1737449993
@@ -320,6 +321,7 @@ right:r=0
 bottom:r=0
 }
 UIScrollArea{
+navigable:b=yes
 interactable:b=yes
 content:i=-1737449993
 maskArea:i=1693983573
@@ -332,6 +334,7 @@ elasticity:r=0.1
 maxOverscrollRatio:r=0.5
 enableInertia:b=no
 decelerationRate:r=0.135
+followFocus:b=yes
 scrollOffset:p2=0, 0
 }
 }
@@ -383,6 +386,7 @@ focusedColor:p4=0.5, 0.5, 0.5, 0.6
 fadeDuration:r=0.1
 }
 UIVerticalScrollbar{
+navigable:b=yes
 interactable:b=no
 visibleRatio:r=1
 handle:i=623593898

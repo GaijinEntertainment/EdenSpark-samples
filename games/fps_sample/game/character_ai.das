@@ -10,24 +10,65 @@ require weapon_controller
 //! Routes for every bot
 var private corridors : table<NodeId, NavCorridor>
 
-class StandAndShoot : BehNode {
-    //! Stand and shoot the target
+class TakeCover : BehNode {
+    //! Run to the nearest shooting position next to a cover from the target
 
     private ai : BotSimpleAi?
     private look : CharacterLook?
     private movement : CharacterMovement?
-    private weapon : WeaponController?
+    private searched : bool //! The shooting position was searched in this run
+
+    def override firstTick(nodeId : NodeId) {
+        searched = false
+    }
 
     def override tick(nodeId : NodeId) : BehResult {
         if (ai == null) {
             ai = get_component(nodeId, type<BotSimpleAi>)
             look = get_component(nodeId, type<CharacterLook>)
             movement = get_component(nodeId, type<CharacterMovement>)
+        }
+
+        // nobody to hide from
+        if (!ai.hasLiveTarget()) {
+            return BehResult.Fail
+        }
+
+        // pick a shooting position
+        if (!searched) {
+            searched = true
+            if (!ai.nearestShootingPosition(ai.target, ai.coverPosition) || !ai.routeToCoverPosition()) {
+                return BehResult.Success
+            }
+        }
+
+        // run there facing the target, so it stays in view
+        look.setDirection(ai.target.worldPosition - nodeId.worldPosition)
+        var moveDir = float3(0)
+        if (!ai.stepToShootingPosition(moveDir)) {
+            return BehResult.Success
+        }
+        movement.input(inverse(look.getYawRotation()) * moveDir)
+        return BehResult.Running
+    }
+}
+
+class StandAndShoot : BehNode {
+    //! Stand and shoot the target
+
+    private ai : BotSimpleAi?
+    private look : CharacterLook?
+    private weapon : WeaponController?
+
+    def override tick(nodeId : NodeId) : BehResult {
+        if (ai == null) {
+            ai = get_component(nodeId, type<BotSimpleAi>)
+            look = get_component(nodeId, type<CharacterLook>)
             weapon = get_component(nodeId, type<WeaponController>)
         }
 
         // drop a dead target
-        if (!ai.target || !ai.target.isAlive || ai.isDead(ai.target)) {
+        if (!ai.hasLiveTarget()) {
             ai.target = NodeId()
             return BehResult.Fail
         }
@@ -36,7 +77,6 @@ class StandAndShoot : BehNode {
         let visible = ai.canSee(ai.target)
 
         look.setDirection(ai.target.worldPosition - nodeId.worldPosition)
-        movement.input(float3(0))
 
         // shooting at a visible target
         if (visible) {
@@ -114,7 +154,7 @@ class BotSimpleAi : Component {
     scanInterval : float = 0.3
 
     @hint = "How far a target can be spotted, in meters."
-    detectionRange : float = 25.
+    detectionRange : float = 60.
 
     @hint = "Half of the field of view, in radians."
     detectionHalfAngle : float = 60. * TO_RAD
@@ -125,6 +165,15 @@ class BotSimpleAi : Component {
     @hint = "Shooting cooldown"
     shootInterval : float = 1.
 
+    @hint = "How far a shooting position next to a cover is searched, in meters"
+    coverSearchRadius : float = 6.
+
+    @hint = "How close to a shooting position counts as arrived, in meters"
+    coverReachDistance : float = 0.2
+
+    @hint = "Largest angle between a cover direction and the direction to the target, in radians"
+    coverFacingAngle : float = 45. * TO_RAD
+
     //! State shared by the tree nodes
     target : NodeId            //! Who is being shot at, or nothing while searching
     stuckPosition : float3     //! Where the character stood when it last made progress
@@ -132,6 +181,7 @@ class BotSimpleAi : Component {
     scanTimer : float          //! Timeout before changing target
     lostTimeout : float        //! Timeout before losing target
     shootTimeout : float       //! Cooldown before shooting
+    coverPosition : float3     //! Shooting position taken against the target
 
     private look : CharacterLook?         //! Access to character look
     private info : PlayerInfo?            //! Access to player info
@@ -143,9 +193,12 @@ class BotSimpleAi : Component {
         // route of this bot
         corridors[nodeId].reset()
 
-        // behaviour tree, shooting before wandering
+        // behaviour tree, shooting from a cover before wandering
         tree = new SelectorBehNode(name = "root", children = array<BehNode?>(
-            new StandAndShoot(name = "stand and shoot"),
+            new SequenceBehNode(name = "attack", children = array<BehNode?>(
+                new TakeCover(name = "take cover"),
+                new StandAndShoot(name = "stand and shoot")
+            )),
             new Wander(name = "wander")
         ))
         tree.init()
@@ -173,6 +226,10 @@ class BotSimpleAi : Component {
         return otherHealth == null || otherHealth.isDead
     }
 
+    def hasLiveTarget() : bool {
+        return !(!target || !target.isAlive || isDead(target))
+    }
+
     def override on_destroy() {
         erase(corridors, nodeId)
     }
@@ -195,11 +252,17 @@ class BotSimpleAi : Component {
         }
 
         // skip by visibility
+        return !isBlocked(eye, targetEye)
+    }
+
+    def private isBlocked(from : float3; to : float3) : bool {
+        let offset = to - from
+        let distance = length(offset)
         var blocked = false
-        trace(RayCast(ray = Ray(origin = eye, direction = direction), maxDistance = distance, collisionMask = 1u << uint(CollisionLayer.World))) $(hit) {
+        trace(RayCast(ray = Ray(origin = from, direction = offset / distance), maxDistance = distance, collisionMask = 1u << uint(CollisionLayer.World))) $(hit) {
             blocked = true
         }
-        return !blocked
+        return blocked
     }
 
     def findTarget() : NodeId {
@@ -221,7 +284,70 @@ class BotSimpleAi : Component {
         return found
     }
 
-    def followRoute() : float3 {
+    def nearestShootingPosition(dangerNode : NodeId; var position : float3&) : bool {
+        var found = false
+        let dangerEyePosition = get_component(dangerNode, type<CharacterLook>).getEyePosition()
+        get(corridors, nodeId, $(var corridor : NavCorridor) {
+            // shooting positions of the covers facing the danger node
+            var positions : array<float3>
+            corridor.covers(dangerNode.worldPosition, coverSearchRadius) $(covers : array<NavCover>#) {
+                for (cover in covers) {
+                    let toDangerPosition = dangerNode.worldPosition - (cover.groundPositionLeft + cover.groundPositionRight) * 0.5
+                    if (dot(cover.dir, normalize(float3(toDangerPosition.x, 0., toDangerPosition.z))) < cos(coverFacingAngle)) {
+                        continue
+                    }
+                    if (cover.hasShootingPositionLeft) {
+                        positions |> push(cover.shootingPositionLeft)
+                    }
+                    if (cover.hasShootingPositionRight) {
+                        positions |> push(cover.shootingPositionRight)
+                    }
+                }
+            }
+
+            // the nearest one the danger node is visible from
+            for (pos in positions) {
+                if ((!found || length(horizontalOffset(pos)) < length(horizontalOffset(position))) && !isBlocked(pos + UP * EYE_HEIGHT, dangerEyePosition)) {
+                    position = pos
+                    found = true
+                }
+            }
+        })
+        return found
+    }
+
+    def routeToCoverPosition() : bool {
+        // nothing to run to when already there
+        var routed = length(horizontalOffset(coverPosition)) > coverReachDistance
+        if (routed) {
+            get(corridors, nodeId, $(var corridor : NavCorridor) {
+                routed = corridor.findPath(nodeId.worldPosition, coverPosition) != PathResult.NoPath
+            })
+        }
+        stuckPosition = nodeId.worldPosition
+        stuckTimeout = 0.
+        return routed
+    }
+
+    def stepToShootingPosition(var moveDir : float3&) : bool {
+        trackProgress()
+        var moving = false
+        get(corridors, nodeId, $(var corridor : NavCorridor) {
+            // stop on arrival or on a blocked way
+            if (stuckTimeout >= stuckTime || !corridor.isValid() || !corridor.movePosition(nodeId.worldPosition) ||
+                corridor.distanceToGoal(coverReachDistance * 2.) <= coverReachDistance) {
+                return
+            }
+
+            let corners <- corridor.corners(2)
+            let steerTo = length(corners) > 0 ? corners[0] : corridor.target
+            moveDir = normalize(horizontalOffset(steerTo))
+            moving = true
+        })
+        return moving
+    }
+
+    def private trackProgress() {
         // progress since the last cached position
         if (length(horizontalOffset(stuckPosition)) > stuckDistance) {
             stuckPosition = nodeId.worldPosition
@@ -229,6 +355,10 @@ class BotSimpleAi : Component {
         } else {
             stuckTimeout += get_delta_time()
         }
+    }
+
+    def followRoute() : float3 {
+        trackProgress()
 
         var moveDir = float3(0)
         get(corridors, nodeId, $(var corridor : NavCorridor) {

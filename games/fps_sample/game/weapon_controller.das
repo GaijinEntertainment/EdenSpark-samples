@@ -2,6 +2,7 @@ require engine.core
 require health
 require common
 require character_look
+require sounds
 
 struct WeaponData {
     //! Stats of a weapon
@@ -14,8 +15,10 @@ struct WeaponData {
     maxRange : float = 100.        //! Range of a shot
     automatic : bool = false       //! Is automatic shooting mode
     viewmodelNode : string = ""    //! Visual node name
-    recoilStrength : float = 8. * TO_RAD //! Recoil strength, in radians
-    recoilDuration : float = 0.05  //! Recoil duration, in seconds
+    aimClips : string = "Aim"      //! Third person aim clips <aimClips>_Up, _Center and _Down
+    recoilStrength : float = 8. * TO_RAD //! Recoil strength of the model, in radians
+    recoilDuration : float = 0.05  //! Recoil duration of the model, in seconds
+    aimRecoil : float2 = float2(1.2, 1.6) * TO_RAD //! How far a single shot pushes the aim by each axis, in radians
 }
 
 let PISTOL = WeaponData(
@@ -26,7 +29,8 @@ let PISTOL = WeaponData(
     reloadTime = 1.2,
     maxRange = 60.,
     automatic = false,
-    viewmodelNode = "pistol"
+    viewmodelNode = "pistol",
+    aimRecoil = float2(1.8, 2.5) * TO_RAD
 )
 
 let RIFLE = WeaponData(
@@ -37,7 +41,9 @@ let RIFLE = WeaponData(
     reloadTime = 2.,
     maxRange = 150.,
     automatic = true,
-    viewmodelNode = "rifle"
+    viewmodelNode = "rifle",
+    aimClips = "AimRifle",
+    aimRecoil = float2(0.8, 1.1) * TO_RAD
 )
 
 enum WeaponState {
@@ -62,6 +68,8 @@ class WeaponController : Component {
     state : WeaponState
 
     private shotFired : bool        //! A shot was fired in this frame
+    private shotHitPoint : float3   //! Where the shot of this frame landed
+    private shotHitLevel : bool     //! The shot of this frame landed on the level
     private cooldown : float        //! Time before the next shot is allowed
     private reloadRemaining : float //! Time left of the current reload
     private triggerPulled : bool    //! Requested trigger pull, consumed by the next update
@@ -77,6 +85,14 @@ class WeaponController : Component {
 
     def isShotFired() : bool {
         return shotFired
+    }
+
+    def getShotHitPoint() : float3 {
+        return shotHitPoint
+    }
+
+    def isShotHitLevel() : bool {
+        return shotHitLevel
     }
 
     def equip(newWeapon : WeaponData) {
@@ -148,8 +164,10 @@ class WeaponController : Component {
 
         // first ray cast - to the wall
         var shotRange = weapon.maxRange
+        var hitWall = false
         trace(RayCast(ray = ray, maxDistance = shotRange, collisionMask = 1u << uint(CollisionLayer.World))) $(hit) {
             shotRange = hit.distance
+            hitWall = true
         }
 
         // second ray cast - the closest victim, the shooter aside
@@ -166,10 +184,18 @@ class WeaponController : Component {
 
         if (!!target) {
             get_component(target) $(var health : Health?) {
-                health.takeDamage(weapon.damage)
+                health.takeDamage(weapon.damage, ray.direction)
             }
         }
 
+        shotHitPoint = ray.origin + ray.direction * targetDistance
+        shotHitLevel = hitWall && !target
         shotFired = true
+        look.addRecoil(weapon.aimRecoil, weapon.fireRate)
+
+        play_shot_sound(nodeId, ray.origin)
+        if (!!target) {
+            play_hit_sound(target, shotHitPoint)
+        }
     }
 }

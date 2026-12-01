@@ -47,6 +47,17 @@ def on_post_initialize() {
     for (scrollArea in find_components(type<UIScrollArea>)) {
         scrollArea.onScroll = @(offset : float2) { print("Scroll area \"{scrollArea.nodeId}\" scrolled to offset {offset}!"); }
     }
+
+    for (canvas in find_components(type<UICanvas>)) {
+        add_ui_event_listener(canvas.nodeId, UINavigationEventType.Cancel, @@cancel_evt)
+    }
+}
+
+
+def cancel_evt(evt : UINavigationEvent) {
+    if (evt.phase != UIInputEventPhase.Capture) {
+        print("Cancel that no control used reached the canvas {evt.currentTarget}; a game would go back a screen here")
+    }
 }
 
 

@@ -2,6 +2,7 @@ require engine.core
 require common
 require health
 require character_look
+require sounds
 
 [require(component=(CharacterController, Collider, Health, CharacterLook))]
 class CharacterMovement : Component {
@@ -13,6 +14,12 @@ class CharacterMovement : Component {
     @hint = "How fast the character leaves the ground when jumping, in meters per second."
     jumpSpeed : float = 4.5
 
+    @hint = "Seconds a jump press is kept while the character is in the air"
+    jumpBufferTime : float = 0.2
+
+    @hint = "Meters the character covers between two steps"
+    stepDistance : float = 2.
+
     private verticalSpeed : float              //! Current fall or jump speed
     private controller : CharacterController?  //! Access to physics controller
     private collider : Collider?               //! Access to physics collider
@@ -20,23 +27,28 @@ class CharacterMovement : Component {
     private look : CharacterLook?              //! Access to character look
 
     private moveRequest : float3        //! Requested movement for this frame, from nothing to the top speed
-    private jumpRequested : bool        //! Requested jump, consumed by the next update
+    private jumpBufferedTime : float    //! Time left of the buffered jump
+    private previousPosition : float3   //! Where the character stood in the previous frame
+    private distanceToStep : float      //! Way left before the next step
     private wasDead : bool              //! Previous value of isDead
-    private standingShape : Shape       //! Collider shape of a standing character
 
     def override on_initialize() {
         // cache frequently-used components of the same character
         controller = nodeId.get_component(type<CharacterController>)
         collider = nodeId.get_component(type<Collider>)
-        standingShape = get_shape(collider)
         health = nodeId.get_component(type<Health>)
         look = nodeId.get_component(type<CharacterLook>)
+
+        previousPosition = nodeId.worldPosition
+        distanceToStep = stepDistance
     }
 
     def input(direction : float3; jump : bool = false) {
         // record the request
         moveRequest = direction
-        jumpRequested ||= jump
+        if (jump) {
+            jumpBufferedTime = jumpBufferTime
+        }
     }
 
     def override on_update() {
@@ -44,51 +56,60 @@ class CharacterMovement : Component {
         if (health.isDead != wasDead) {
             wasDead = health.isDead
             collider.collisionLayer = uint8(wasDead ? CollisionLayer.DeadCharacter : CollisionLayer.Character)
-            set_shape(collider, 0, wasDead ? lyingShape() : standingShape)
         }
         if (wasDead) {
             moveRequest = float3(0)
-            jumpRequested = false
+            jumpBufferedTime = 0.
         }
 
         // gravity and jumping
         if (controller.state == CharacterState.OnGround) {
             verticalSpeed = 0.
-            if (jumpRequested) {
+            if (jumpBufferedTime > 0.) {
                 verticalSpeed = jumpSpeed
+                jumpBufferedTime = 0.
+                play_jump_sound(nodeId, nodeId.worldPosition)
             }
         } else {
             verticalSpeed += controller.gravity.y * get_delta_time()
+            jumpBufferedTime = max(jumpBufferedTime - get_delta_time(), 0.)
         }
 
         // hand the result over to physics
         let horizontalVelocity = look.getYawRotation() * moveRequest * maxSpeed
         controller.velocity = horizontalVelocity + UP * verticalSpeed
 
+        updateSteps()
+
         // reset input
         moveRequest = float3(0)
-        jumpRequested = false
+    }
+
+    def private updateSteps() {
+        let walked = nodeId.worldPosition - previousPosition
+        previousPosition = nodeId.worldPosition
+
+        if (controller.state != CharacterState.OnGround) {
+            distanceToStep = stepDistance
+            return
+        }
+
+        // a step sounds every stepDistance of the horizontal way, a teleport aside
+        distanceToStep -= min(length(float3(walked.x, 0., walked.z)), maxSpeed * get_delta_time())
+        if (distanceToStep <= 0.) {
+            distanceToStep = stepDistance
+            play_step_sound(nodeId, nodeId.worldPosition)
+        }
+    }
+
+    def getVelocity() : float3 {
+        // the velocity asked of the controller, the fall aside, in meters per second
+        let velocity = controller.velocity
+        return float3(velocity.x, 0., velocity.z)
     }
 
     def getWidth() : float {
-        // the width of the body
-        if (!(standingShape is capsule)) {
-            return 0.
-        }
-
-        return (standingShape as capsule).radius * 2.
-    }
-
-    def private lyingShape() : Shape {
-        // shape of a player lying on the floor
-        if (!(standingShape is capsule)) {
-            return standingShape
-        }
-
-        let standing = standingShape as capsule
-
-        let lying = quat4(-PI * 0.5, look.lookYaw, 0.)
-        return capsule_shape([radius = standing.radius, height = standing.height,
-            translation = lying * standing.translation + UP * standing.radius, rotation = lying])
+        let shape = get_shape(collider)
+        return shape is capsule ? (shape as capsule).radius * 2. : 0.
     }
 }
