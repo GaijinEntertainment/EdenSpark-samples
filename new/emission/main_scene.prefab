@@ -128,6 +128,12 @@ threshold:r=1
 scatter:r=0.8
 intensity:r=0.05
 }
+HDGlobalIllumination{
+coveredDistance:r=100
+verticalScale:r=0.5
+baseSDFVoxelSize:r=0.1
+albedoVoxelScale:r=4
+}
 }
 node{
 name:t="canvas"
@@ -140,7 +146,10 @@ pivot:p2=0.5, 0.5
 }
 UICanvas{
 renderMode:i=0
+visibility:i=2047
+camera:i=0
 screenMode:i=2
+referenceSize:p2=0, 0
 }
 }
 node{

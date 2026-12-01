@@ -129,6 +129,7 @@ strengthCurve{}
 }
 }
 render{
+mode:i=0
 blendMode:i=1
 reverseParticlesOrder:b=no
 shape{
@@ -275,6 +276,11 @@ normalSoftness:r=0
 usePointLights:b=no
 translucency:r=0.2
 }
+distortion{
+strength:r=1
+fadeRange:r=1e+06
+fadePower:r=0
+}
 depthMask{
 active:b=yes
 useParticleRadius:b=no
@@ -412,6 +418,7 @@ strengthCurve{}
 }
 }
 render{
+mode:i=0
 blendMode:i=1
 reverseParticlesOrder:b=no
 shape{
@@ -536,6 +543,11 @@ mode:i=0
 normalSoftness:r=0
 usePointLights:b=no
 translucency:r=0.2
+}
+distortion{
+strength:r=1
+fadeRange:r=1e+06
+fadePower:r=0
 }
 depthMask{
 active:b=yes
@@ -674,6 +686,7 @@ strengthCurve{}
 }
 }
 render{
+mode:i=0
 blendMode:i=1
 reverseParticlesOrder:b=no
 shape{
@@ -799,11 +812,272 @@ normalSoftness:r=0
 usePointLights:b=no
 translucency:r=0.2
 }
+distortion{
+strength:r=1
+fadeRange:r=1e+06
+fadePower:r=0
+}
 depthMask{
 active:b=yes
 useParticleRadius:b=no
 depthSoftness:r=0.5
 znearSoftness:r=0.4
+znearClip:r=0.2
+}
+}
+}
+}
+node{
+name:t="effect"
+uid:i=1690732896
+parent:i=1333598389
+pos:p3=0, 0.5, 0
+ParticleSystem{
+transformType:i=0
+stopBehavior:i=0
+__baseTexture:i64=486841595382646070
+__secondaryTexture:i64=0
+lifetime{
+lifeRange:p2=1.1, 1.3
+maxAgeOffset:r=0
+}
+spawn{
+delay:r=0
+emission{
+mode:i=0
+linear{
+count:i=4
+subframeEmission:b=no
+}
+burst{
+count:i=1
+cycles:i=1
+period:r=1
+}
+distance{
+maxCount:i=5
+spacing:r=1
+idlePeriod:r=0
+}
+fixed{count:i=10;}
+}
+shape{
+kind:i=1
+sphere{
+radius:r=0
+volumeFill:r=1
+}
+cylinder{
+direction:p3=0, 1, 0
+radius:r=0.308
+height:r=0
+volumeFill:r=1
+}
+cone{
+direction:p3=0, 1, 0
+widthTop:r=0.22
+widthBottom:r=0.044
+height:r=1.1
+volumeFill:r=1
+}
+box{
+width:r=0.44
+height:r=1.1
+depth:r=0.44
+}
+sphereSector{
+direction:p3=0, 1, 0
+radius:r=0.44
+sector:r=0.5
+volumeFill:r=1
+}
+}
+}
+motion{
+applyGravity:b=no
+addEmitterVelocity:b=no
+pinLastParticle:b=no
+velocity{
+active:b=no
+speedRange:p2=0, 60
+directionRandom:r=0
+directionMode:i=0
+point{offset:p3=0, 0, 0;}
+vector{direction:p3=1, 1, 1;}
+}
+acceleration{
+active:b=yes
+applyEmitterTransform:b=no
+strengthRange:p2=1, 1.5
+directionRandom:r=0
+directionMode:i=1
+point{offset:p3=0, 0, 0;}
+vector{direction:p3=0, 1, 0;}
+cone{
+direction:p3=0, 1, 0
+offset:p3=0, -1, 0
+widthTop:r=1
+widthBottom:r=0.5
+height:r=1
+centerPower:r=1
+borderPower:r=1
+}
+}
+vortex{
+active:b=no
+direction:p3=0, 1, 0
+directionRandom:r=0
+center:p3=0, 0, 0
+centerRandom:p3=0, 0, 0
+rotationStrengthRange:p2=1, 1
+pullStrengthRange:p2=1, 1
+rotationStrengthCurve{}
+pullStrengthCurve{}
+}
+noise{
+active:b=no
+frequency:r=1
+strengthRange:p2=1, 1
+strengthCurve{}
+}
+wind{
+active:b=yes
+strengthRange:p2=0.6, 0.6
+turbulenceStrength:r=0
+turbulenceFrequency:r=0
+strengthCurve{}
+}
+drag{
+active:b=yes
+strength:r=0.1
+radiusFactor:r=1
+strengthCurve{}
+}
+}
+render{
+mode:i=1
+blendMode:i=1
+reverseParticlesOrder:b=no
+shape{
+radiusRange:p2=0.66, 1.32
+kind:i=0
+radiusCurve{
+elem{
+pos:r=0
+value:r=0.463999
+}
+elem{
+pos:r=1
+value:r=0.695997
+}
+}
+billboard{
+aspect:r=1
+pivotOffset:p2=0, 0
+orientation:i=0
+staticUpVector:p3=0, 1, 0
+staticRightVector:p3=1, 0, 0
+crossFadeMul:r=2
+crossFadePow:i=2
+crossFadeThreshold:r=0.15
+velocityToLength:r=1
+velocityToLengthRange:p2=1, 1
+}
+ribbon{
+mode:i=0
+uvMapping:i=0
+uvTile:r=1
+sideFadeThreshold:r=1
+sideFadePow:r=1
+headFadeThreshold:r=1
+headFadePow:r=1
+}
+}
+rotation{
+active:b=no
+angleRange:p2=0, 180
+spinSpeedRange:p2=-100, 100
+spinSpeedCurve{}
+}
+texture{
+framesX:i=1
+framesY:i=1
+startFrameRange:ip2=0, 0
+randomFlipX:b=no
+randomFlipY:b=no
+animation{
+active:b=no
+blendFrames:b=no
+enableLoop:b=yes
+speedRange:p2=5, 1
+speedCurve{}
+}
+colorRemap{}
+}
+color{
+active:b=yes
+tintFrom:p4=1, 1, 1, 1
+tintTo:p4=0.392157, 0.392157, 1, 1
+alphaDissolve:b=no
+gradient{
+useParticleIndexAsKey:b=no
+keys{}
+}
+curve{
+mask:p4=1, 1, 1, 1
+useParticleIndexAsKey:b=no
+keys{
+elem{
+pos:r=0.00662994
+value:r=0.262501
+}
+elem{
+pos:r=0.161325
+value:r=0.762501
+}
+elem{
+pos:r=0.487292
+value:r=0.950001
+}
+elem{
+pos:r=0.829834
+value:r=0.5375
+}
+elem{
+pos:r=1
+value:r=0.00799998
+}
+}
+}
+alphaCurveByVelocity{
+active:b=no
+velocityRange:p2=0, 1
+keys{}
+}
+}
+emission{
+active:b=no
+mask:p3=1, 1, 1
+strength:r=0
+strengthCurve{}
+}
+lighting{
+active:b=no
+mode:i=2
+normalSoftness:r=0
+usePointLights:b=no
+translucency:r=0
+}
+distortion{
+strength:r=0.15
+fadeRange:r=0
+fadePower:r=0
+}
+depthMask{
+active:b=yes
+useParticleRadius:b=yes
+depthSoftness:r=0.3
+znearSoftness:r=1
 znearClip:r=0.2
 }
 }
@@ -823,4 +1097,9 @@ res{
 guid:t="019f6f14-6451-7253-afbb-81c03d8d844b"
 type:i=2
 refId:i64=-147582437696744968
+}
+res{
+guid:t="01a1d255-aefa-76ad-9067-21983c445bd2"
+type:i=2
+refId:i64=486841595382646070
 }

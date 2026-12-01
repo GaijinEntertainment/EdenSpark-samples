@@ -1,0 +1,9 @@
+guid:t="01a1d6de-34bb-7c97-bf82-6ff12493d92b"
+assetType:i=0
+filter:t="Bilinear"
+addressing:t="Wrap"
+anisotropicLevel:i=4
+generateMipLevels:b=yes
+usage:t="LinearRGBA"
+compressTexture:b=no
+sprites{}

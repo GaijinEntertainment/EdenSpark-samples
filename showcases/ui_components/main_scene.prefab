@@ -21,12 +21,39 @@ padding:p4=0, 0, 0, 0
 }
 }
 node{
+name:t="navigation_hint"
+uid:i=1954927949
+parent:i=-567973104
+pos:p3=0, 240, 0
+UIFrame{
+localPosition2D:p2=578, 35
+size:p2=1156, 30
+pivot:p2=0.5, 0.5
+}
+UIText{
+text:t="Hold Esc or the gamepad Menu button to navigate with the keyboard or gamepad"
+color:p4=1, 1, 1, 1
+fontSize:r=16
+autoResizeFrame:b=no
+__fontId:i64=0
+effect:i=0
+effectColor:p4=1, 1, 1, 1
+effectOffset:p2=0, 0
+effectThickness:r=1
+fontAutoSize:p2=0, 0
+wordWrapping:b=no
+margin:p4=0, 0, 0, 0
+horAlignment:i=1
+vertAlignment:i=1
+}
+}
+node{
 name:t="color_buttons"
 uid:i=-351958340
 parent:i=-567973104
-pos:p3=-480, 120, 0
+pos:p3=-480, 65, 0
 UIFrame{
-localPosition2D:p2=98, 155
+localPosition2D:p2=98, 210
 size:p2=160, 160
 pivot:p2=0.5, 0.5
 }
@@ -62,7 +89,10 @@ fillClockwise:b=yes
 grayScale:b=no
 grayScaleFactor:r=1
 }
-UIButton{interactable:b=no;}
+UIButton{
+navigable:b=yes
+interactable:b=no
+}
 UIColorState{
 targetNode:i=0
 activeColor:p4=1, 1, 1, 1
@@ -113,7 +143,10 @@ fillClockwise:b=yes
 grayScale:b=no
 grayScaleFactor:r=1
 }
-UIButton{interactable:b=yes;}
+UIButton{
+navigable:b=yes
+interactable:b=yes
+}
 UIColorState{
 targetNode:i=0
 activeColor:p4=1, 1, 1, 1
@@ -144,9 +177,9 @@ node{
 name:t="texture_buttons"
 uid:i=-332020016
 parent:i=-567973104
-pos:p3=-240, 120, 0
+pos:p3=-240, 65, 0
 UIFrame{
-localPosition2D:p2=338, 155
+localPosition2D:p2=338, 210
 size:p2=160, 160
 pivot:p2=0.5, 0.5
 }
@@ -182,7 +215,10 @@ fillClockwise:b=yes
 grayScale:b=no
 grayScaleFactor:r=1
 }
-UIButton{interactable:b=no;}
+UIButton{
+navigable:b=yes
+interactable:b=no
+}
 UITextureState{
 targetNode:i=0
 __activeTexture:i64=-3379089805314058943
@@ -232,7 +268,10 @@ fillClockwise:b=yes
 grayScale:b=no
 grayScaleFactor:r=1
 }
-UIButton{interactable:b=yes;}
+UIButton{
+navigable:b=yes
+interactable:b=yes
+}
 UITextureState{
 targetNode:i=0
 __activeTexture:i64=-3379089805314058943
@@ -262,9 +301,9 @@ node{
 name:t="checkboxes"
 uid:i=-91079240
 parent:i=-567973104
-pos:p3=0, 120, 0
+pos:p3=0, 65, 0
 UIFrame{
-localPosition2D:p2=578, 155
+localPosition2D:p2=578, 210
 size:p2=160, 160
 pivot:p2=0.5, 0.5
 }
@@ -303,6 +342,7 @@ focusedColor:p4=0.8, 0.9, 1, 1
 fadeDuration:r=0.1
 }
 UICheckbox{
+navigable:b=yes
 interactable:b=no
 toggleNode:i=-976835150
 toggleFadeDuration:r=0.1
@@ -412,6 +452,7 @@ focusedColor:p4=0.8, 0.9, 1, 1
 fadeDuration:r=0.1
 }
 UICheckbox{
+navigable:b=yes
 interactable:b=yes
 toggleNode:i=-715214150
 toggleFadeDuration:r=0.1
@@ -521,6 +562,7 @@ focusedColor:p4=0.8, 0.9, 1, 1
 fadeDuration:r=0.1
 }
 UICheckbox{
+navigable:b=yes
 interactable:b=yes
 toggleNode:i=212544718
 toggleFadeDuration:r=0.1
@@ -607,9 +649,9 @@ node{
 name:t="text_inputs"
 uid:i=-1987348138
 parent:i=-567973104
-pos:p3=240, 120, 0
+pos:p3=240, 65, 0
 UIFrame{
-localPosition2D:p2=818, 155
+localPosition2D:p2=818, 210
 size:p2=160, 160
 pivot:p2=0.5, 0.5
 }
@@ -653,6 +695,7 @@ childForceExpandWidth:b=yes
 childForceExpandHeight:b=yes
 }
 UITextInput{
+navigable:b=yes
 interactable:b=no
 text:t=""
 placeholder:t="Enter text"
@@ -746,6 +789,7 @@ childForceExpandWidth:b=yes
 childForceExpandHeight:b=yes
 }
 UITextInput{
+navigable:b=yes
 interactable:b=yes
 text:t=""
 placeholder:t="Enter text"
@@ -811,9 +855,9 @@ node{
 name:t="dropdowns"
 uid:i=1699452572
 parent:i=-567973104
-pos:p3=480, 120, 0
+pos:p3=480, 65, 0
 UIFrame{
-localPosition2D:p2=1058, 155
+localPosition2D:p2=1058, 210
 size:p2=160, 160
 pivot:p2=0.5, 0.5
 }
@@ -859,6 +903,7 @@ focusedColor:p4=0.8, 0.9, 1, 1
 fadeDuration:r=0.1
 }
 UIDropDown{
+navigable:b=yes
 interactable:b=no
 dropdownNode:i=1510837513
 itemsContainerNode:i=223544561
@@ -995,6 +1040,7 @@ right:r=0
 bottom:r=0
 }
 UIScrollArea{
+navigable:b=yes
 interactable:b=yes
 content:i=223544561
 maskArea:i=1510837513
@@ -1007,6 +1053,7 @@ elasticity:r=0.1
 maxOverscrollRatio:r=0.5
 enableInertia:b=no
 decelerationRate:r=0.135
+followFocus:b=yes
 scrollOffset:p2=0, 0
 }
 }
@@ -1058,6 +1105,7 @@ focusedColor:p4=0.5, 0.5, 0.5, 0.6
 fadeDuration:r=0.1
 }
 UIVerticalScrollbar{
+navigable:b=yes
 interactable:b=yes
 visibleRatio:r=0.5
 handle:i=-775215605
@@ -1124,6 +1172,7 @@ focusedColor:p4=0.8, 0.9, 1, 1
 fadeDuration:r=0.1
 }
 UIDropDown{
+navigable:b=yes
 interactable:b=yes
 dropdownNode:i=-1742251607
 itemsContainerNode:i=320433639
@@ -1134,6 +1183,9 @@ items{
 v:t="Option 1"
 v:t="Option 2"
 v:t="Option 3"
+v:t="Option 4"
+v:t="Option 5"
+v:t="Option 6"
 }
 }
 }
@@ -1260,6 +1312,7 @@ right:r=0
 bottom:r=0
 }
 UIScrollArea{
+navigable:b=yes
 interactable:b=yes
 content:i=320433639
 maskArea:i=-1742251607
@@ -1272,6 +1325,7 @@ elasticity:r=0.1
 maxOverscrollRatio:r=0.5
 enableInertia:b=no
 decelerationRate:r=0.135
+followFocus:b=yes
 scrollOffset:p2=0, 0
 }
 }
@@ -1323,6 +1377,7 @@ focusedColor:p4=0.5, 0.5, 0.5, 0.6
 fadeDuration:r=0.1
 }
 UIVerticalScrollbar{
+navigable:b=yes
 interactable:b=yes
 visibleRatio:r=0.5
 handle:i=1214273163
@@ -1359,9 +1414,9 @@ node{
 name:t="vertical_sliders"
 uid:i=-625301546
 parent:i=-567973104
-pos:p3=-260, -120, 0
+pos:p3=-260, -175, 0
 UIFrame{
-localPosition2D:p2=318, 395
+localPosition2D:p2=318, 450
 size:p2=200, 160
 pivot:p2=0.5, 0.5
 }
@@ -1393,6 +1448,7 @@ focusedColor:p4=0.8, 0.9, 1, 1
 fadeDuration:r=0.1
 }
 UIVerticalSlider{
+navigable:b=yes
 interactable:b=no
 minValue:r=0
 maxValue:r=1
@@ -1523,6 +1579,7 @@ focusedColor:p4=0.8, 0.9, 1, 1
 fadeDuration:r=0.1
 }
 UIVerticalSlider{
+navigable:b=yes
 interactable:b=yes
 minValue:r=0
 maxValue:r=1
@@ -1637,9 +1694,9 @@ node{
 name:t="horizontal_sliders"
 uid:i=1557126366
 parent:i=-567973104
-pos:p3=20, -120, 0
+pos:p3=20, -175, 0
 UIFrame{
-localPosition2D:p2=598, 395
+localPosition2D:p2=598, 450
 size:p2=200, 160
 pivot:p2=0.5, 0.5
 }
@@ -1671,6 +1728,7 @@ focusedColor:p4=0.8, 0.9, 1, 1
 fadeDuration:r=0.1
 }
 UIHorizontalSlider{
+navigable:b=yes
 interactable:b=no
 minValue:r=0
 maxValue:r=1
@@ -1801,6 +1859,7 @@ focusedColor:p4=0.8, 0.9, 1, 1
 fadeDuration:r=0.1
 }
 UIHorizontalSlider{
+navigable:b=yes
 interactable:b=yes
 minValue:r=0
 maxValue:r=1
@@ -1915,9 +1974,9 @@ node{
 name:t="scroll_area"
 uid:i=-245974059
 parent:i=-567973104
-pos:p3=280, -120, 0
+pos:p3=280, -175, 0
 UIFrame{
-localPosition2D:p2=858, 395
+localPosition2D:p2=858, 450
 size:p2=160, 160
 pivot:p2=0.5, 0.5
 }
@@ -1940,6 +1999,7 @@ enabled:b=yes
 showMaskSource:b=yes
 }
 UIScrollArea{
+navigable:b=yes
 interactable:b=yes
 content:i=1862179730
 maskArea:i=-245974059
@@ -1952,6 +2012,7 @@ elasticity:r=0.1
 maxOverscrollRatio:r=0.5
 enableInertia:b=yes
 decelerationRate:r=0.135
+followFocus:b=yes
 scrollOffset:p2=0, 0
 }
 }
@@ -1962,7 +2023,7 @@ parent:i=-245974059
 pos:p3=-80, 80, 0
 UIFrame{
 localPosition2D:p2=0, 0
-size:p2=160, 672
+size:p2=160, 675.84
 pivot:p2=0, 0
 }
 UIText{
@@ -2010,6 +2071,7 @@ focusedColor:p4=0.5, 0.5, 0.5, 0.6
 fadeDuration:r=0.1
 }
 UIVerticalScrollbar{
+navigable:b=yes
 interactable:b=yes
 visibleRatio:r=0.5
 handle:i=1312102776

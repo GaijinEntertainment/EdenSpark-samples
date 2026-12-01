@@ -130,6 +130,7 @@ strengthCurve{}
 }
 }
 render{
+mode:i=0
 blendMode:i=1
 reverseParticlesOrder:b=yes
 shape{
@@ -249,6 +250,11 @@ mode:i=0
 normalSoftness:r=0.2
 usePointLights:b=yes
 translucency:r=1
+}
+distortion{
+strength:r=1
+fadeRange:r=1e+06
+fadePower:r=0
 }
 depthMask{
 active:b=yes
@@ -387,6 +393,7 @@ strengthCurve{}
 }
 }
 render{
+mode:i=0
 blendMode:i=1
 reverseParticlesOrder:b=yes
 shape{
@@ -506,6 +513,11 @@ mode:i=0
 normalSoftness:r=0.2
 usePointLights:b=yes
 translucency:r=1
+}
+distortion{
+strength:r=1
+fadeRange:r=1e+06
+fadePower:r=0
 }
 depthMask{
 active:b=yes

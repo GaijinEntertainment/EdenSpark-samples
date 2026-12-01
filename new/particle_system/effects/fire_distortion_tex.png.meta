@@ -1,0 +1,9 @@
+guid:t="01a1d255-aefa-76ad-9067-21983c445bd2"
+assetType:i=0
+filter:t="Bilinear"
+addressing:t="Clamp"
+anisotropicLevel:i=4
+generateMipLevels:b=yes
+usage:t="LinearRGBA"
+compressTexture:b=no
+sprites{}

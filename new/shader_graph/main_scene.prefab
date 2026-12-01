@@ -72,7 +72,7 @@ transparencySortMode:i=1
 SSAOSettings{
 active:b=yes
 mode:i=1
-method:i=1
+method:i=0
 strength:r=1
 worldRadius:r=2
 screenRadius:r=5

@@ -1,9 +1,7 @@
 require engine.core
 require common
 require health
-
-//! Radius of the sphere that keeps the viewpoint out of walls, in meters
-let RAY_WIDTH = 0.2
+require sounds
 
 //! How far ahead the aim point is placed when nothing is hit, beyond the range of any weapon
 let AIM_RANGE = 1000.
@@ -27,12 +25,24 @@ class CharacterLook : Component {
     @hint = "How far behind that point the viewpoint hangs in third person, in meters"
     thirdPersonDistance : float = 3.
 
+    @hint = "How far the viewpoint keeps off the walls, in meters"
+    viewpointRadius : float = 0.2
+
     @hint = "Look direction around the vertical axis"
     lookYaw : float
 
     @hint = "Look direction up and down"
     lookPitch : float
 
+    @hint = "Seconds the aim takes to come half way back from the recoil"
+    recoilSmoothing : float = 0.06
+
+    @hint = "How many shot intervals the aim keeps the recoil before coming back"
+    recoilHoldShots : float = 1.5
+
+    private recoilGoal : float2   //! Where the shots have pushed the aim, in radians
+    private recoilOffset : float2 //! Where the aim is pushed right now, in radians
+    private recoilHold : float    //! Time the aim keeps the recoil before coming back
     private viewPosition : float3 //! Where the view is taken from
     private aimPoint : float3     //! What the view points at
     private health : Health?      //! Access to character health
@@ -45,7 +55,17 @@ class CharacterLook : Component {
     }
 
     def override on_update() {
+        updateRecoil()
         updateView()
+    }
+
+    def addRecoil(aimRecoil : float2; fireRate : float) {
+        // a shot pushes the aim in a random direction of the upper half of the circle
+        let angle = random_float() * PI
+        recoilGoal += aimRecoil * float2(cos(angle), sin(angle))
+
+        // the push holds while the weapon keeps firing
+        recoilHold = recoilHoldShots / fireRate
     }
 
     def isThirdPerson() : bool {
@@ -65,7 +85,7 @@ class CharacterLook : Component {
         }
 
         // snap the direction, used on spawn
-        lookYaw = yawFromDirection(direction)
+        lookYaw = atan2(direction.x, direction.z)
         lookPitch = 0.
     }
 
@@ -75,8 +95,8 @@ class CharacterLook : Component {
     }
 
     def getRotation() : quat4 {
-        // for the camera
-        return quat4(-lookPitch, lookYaw, 0)
+        // for the camera, the recoil included
+        return quat4(-(lookPitch + recoilOffset.y), lookYaw + recoilOffset.x, 0)
     }
 
     def getYawRotation() : quat4 {
@@ -90,10 +110,14 @@ class CharacterLook : Component {
         return length_sq(toAim) > 0.0001 ? normalize(toAim) : getRotation() * FORWARD
     }
 
-    def private yawFromDirection(direction : float3) : float {
-        // angle of the direction around the vertical axis
-        let dir = normalize(direction)
-        return safe_acos(dir.z) * (safe_asin(dir.x) >= 0. ? 1. : -1.)
+    def private updateRecoil() {
+        // the aim comes back once the shooting stops
+        recoilHold = max(recoilHold - get_delta_time(), 0.)
+        if (recoilHold <= 0.) {
+            recoilGoal = approach(recoilGoal, float2(0.), get_delta_time(), recoilSmoothing)
+        }
+
+        recoilOffset = approach(recoilOffset, recoilGoal, get_delta_time(), recoilSmoothing)
     }
 
     def private updateView() {
@@ -112,10 +136,11 @@ class CharacterLook : Component {
             aimPoint = crosshairPoint(forward)
         }
 
-        // the camera looks from the viewpoint
+        // the camera looks from the viewpoint, the ears stay on the character
         if (!!cameraNode) {
             cameraNode.worldPosition = viewPosition
             cameraNode.worldRotation = rotation
+            set_sound_listener(nodeId, eye, forward)
         }
     }
 
@@ -134,7 +159,7 @@ class CharacterLook : Component {
     def private freeDistance(from : float3; direction : float3; wanted : float) : float {
         // how far the viewpoint may go before it reaches a wall
         var free = wanted
-        trace(SphereCast(position = from, radius = RAY_WIDTH, rayDirection = direction, maxDistance = wanted, collisionMask = 1u << uint(CollisionLayer.World))) $(hit) {
+        trace(SphereCast(position = from, radius = viewpointRadius, rayDirection = direction, maxDistance = wanted, collisionMask = 1u << uint(CollisionLayer.World))) $(hit) {
             free = min(free, hit.distance)
         }
 

@@ -13,14 +13,14 @@ require spawn
 let PLAYER_TEAM = 0
 let ENEMY_TEAM = 1
 
-let hudPrefab = request_prefab("prefabs/hud.prefab") //! Screen overlay: crosshair and ammo counter
+let hudPrefab = request_prefab("prefabs/hud.prefab") //! Screen overlay: the crosshair
 let weaponFpvPrefab = request_prefab("prefabs/weapon_fpv.prefab") //! First person weapon model, with WeaponVisual inside
 
 class GameMode : Component {
     //! The match logic - spawning and respawning players
 
     def override on_initialize() {
-        // crosshair and ammo counter
+        // the crosshair
         instantiate_prefab(hudPrefab)
 
         // spawn the player

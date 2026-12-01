@@ -53,6 +53,7 @@ size:p2=280, 48
 pivot:p2=1, 0.5
 }
 UIHorizontalSlider{
+navigable:b=yes
 interactable:b=yes
 minValue:r=0
 maxValue:r=1

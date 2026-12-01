@@ -1,0 +1,6 @@
+project_guid:t="01a0ef14-b6c7-74ec-972b-48a9d6b9d3fb"
+title:t="Cross Device Input"
+description:t="This showcase demonstrates how to query input from multiple devices"
+preview:t=".project/preview.svg"
+genre:t="simulation"
+numberOfPlayers:t="single"

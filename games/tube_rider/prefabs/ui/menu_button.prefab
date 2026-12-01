@@ -22,7 +22,10 @@ margin:p4=0, 0, 0, 0
 horAlignment:i=1
 vertAlignment:i=1
 }
-UIButton{interactable:b=yes;}
+UIButton{
+navigable:b=yes
+interactable:b=yes
+}
 UIVerticalLayout{
 alignment:t="MiddleCenter"
 spacing:r=0
